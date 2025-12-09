@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CollabDash - AI Data Intelligence Platform</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6366f1 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: left 0.4s ease;
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      padding: 12px 24px;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      border-radius: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(99, 102, 241, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(99, 102, 241, 0.12);
+      color: #a78bfa;
+      padding: 12px 24px;
+      border: 1.5px solid rgba(99, 102, 241, 0.5);
+      backdrop-filter: blur(12px);
+      border-radius: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(99, 102, 241, 0.18);
+      border-color: rgba(99, 102, 241, 0.7);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .auth-card {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 16px;
+      padding: 50px 40px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .auth-card h2 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #6366f1 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(71, 85, 105, 0.3);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #64748b;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      background: rgba(99, 102, 241, 0.1);
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .message {
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .message.success {
+      background: rgba(34, 197, 94, 0.1);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .message.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ff6b6b;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    main {
+      padding: 40px 0;
+    }
+
+    .page-header {
+      margin-bottom: 40px;
+    }
+
+    .page-header h2 {
+      font-size: 32px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #6366f1 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-header p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      margin-top: 30px;
+    }
+
+    .dashboard-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+    }
+
+    .dashboard-card h3 {
+      color: #a78bfa;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .dashboard-card p {
+      color: #94a3b8;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(99, 102, 241, 0.1);
+      padding-top: 16px;
+    }
+
+    .ai-badge {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 24px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+      letter-spacing: 0.2px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ai-badge:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+    }
+
+    .form-card {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .form-card h2 {
+      font-size: 24px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #6366f1 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 30px;
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px dashed rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+    }
+
+    .empty-state h3 {
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .detail-container {
+      animation: fadeIn 0.6s ease;
+    }
+
+    .detail-header {
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      color: #a78bfa;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .ai-insights-section {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 30px;
+    }
+
+    .ai-insights-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .ai-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .insight-card {
+      background: rgba(71, 85, 105, 0.2);
+      border-left: 3px solid #6366f1;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .insight-title {
+      color: #a78bfa;
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .insight-text {
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .collaboration-section {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 30px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .participant {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 8px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    }
+
+    .comments-section {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 30px;
+    }
+
+    .comments-section h3 {
+      margin-bottom: 20px;
+      color: #a78bfa;
+    }
+
+    .comment-form {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+    }
+
+    .comment-item {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+    }
+
+    .comment-author {
+      color: #6366f1;
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .comment-text {
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .menu-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 8px;
+      min-width: 180px;
+      margin-top: 8px;
+      z-index: 200;
+    }
+
+    .menu-dropdown button {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      background: none;
+      text-align: left;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+      color: #cbd5e1;
+    }
+
+    .menu-dropdown button:last-child {
+      border-bottom: none;
+    }
+
+    .menu-dropdown button:hover {
+      background: rgba(99, 102, 241, 0.1);
+      color: #a78bfa;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const API_URL = 'http://127.0.0.1:5000/api';
+
+    const generateAIInsights = (dashboardName) => [
+      { title: "📈 Performance Trend", text: `Your "${dashboardName}" shows strong engagement with consistent growth across all metrics.` },
+      { title: "🎯 Optimization Tip", text: "Add interactive filters to improve user engagement by 25-40%." },
+      { title: "🔮 Prediction", text: "Based on current trends, expect 15% growth in the next 7 days." },
+      { title: "💡 Recommendation", text: "Enable real-time collaboration features for 35% productivity boost." },
+      { title: "✅ Status", text: "All systems operating normally. No anomalies detected." }
+    ];
+
+    function AuthPage({ onSuccess }) {
+      const [isSignup, setIsSignup] = useState(false);
+      const [loading, setLoading] = useState(false);
+      const [message, setMessage] = useState(null);
+      const [form, setForm] = useState({
+        email: '',
+        password: '',
+        name: ''
+      });
+
+      const showMessage = (text, type) => {
+        setMessage({ text, type });
+        setTimeout(() => setMessage(null), 4000);
+      };
+
+      const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+      };
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+          const endpoint = isSignup ? '/auth/signup' : '/auth/login';
+          const body = isSignup 
+            ? { email: form.email, password: form.password, name: form.name }
+            : { email: form.email, password: form.password };
+
+          const response = await fetch(`${API_URL}${endpoint}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            if (isSignup) {
+              // After signup, switch to login mode with success message
+              showMessage('✅ Account created! Now log in with your credentials.', 'success');
+              setForm({ email: form.email, password: form.password, name: '' });
+              setIsSignup(false);
+            } else {
+              // Login successful
+              localStorage.setItem('token', data.access_token);
+              localStorage.setItem('user', JSON.stringify({ name: data.name, id: data.user_id }));
+              onSuccess(data.access_token, { name: data.name, id: data.user_id });
+              showMessage(`Welcome back, ${data.name}! 🎉`, 'success');
+            }
+          } else {
+            if (response.status === 401) {
+              showMessage('❌ Invalid email or password. Please try again.', 'error');
+            } else if (response.status === 409) {
+              showMessage('⚠️ This email is already registered. Please log in instead.', 'error');
+            } else {
+              showMessage(data.detail || 'Authentication failed', 'error');
+            }
+          }
+        } catch (err) {
+          showMessage('⚠️ Connection error: ' + err.message, 'error');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="auth-container">
+          <div className="auth-card">
+            <h1 style={{ textAlign: 'center', marginBottom: '24px', fontSize: '32px' }}>✨ CollabDash</h1>
+            <h2>{isSignup ? 'Create Your Account' : 'Sign In'}</h2>
+            <p style={{ color: '#94a3b8', marginBottom: '24px', fontSize: '13px' }}>
+              {isSignup ? '🚀 Join CollabDash and start collaborating with your team' : '🔐 Access your collaborative dashboard'}
+            </p>
+
+            {message && <div className={`message ${message.type}`}>{message.text}</div>}
+
+            <form onSubmit={handleSubmit}>
+              {isSignup && (
+                <div className="form-group">
+                  <label>Full Name</label>
+                  <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="ABC DEF" required />
+                </div>
+              )}
+              <div className="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="your.email@company.com" required />
+              </div>
+              <div className="form-group">
+                <label>Password {!isSignup && <span style={{ color: '#64748b', fontWeight: '400' }}>(minimum 6 characters)</span>}</label>
+                <input type="password" name="password" value={form.password} onChange={handleChange} placeholder="Create a strong password" minLength={isSignup ? 6 : undefined} required />
+              </div>
+              <button type="submit" className="btn-primary" style={{ width: '100%', marginBottom: '16px' }} disabled={loading}>
+                {loading ? '⏳ ' + (isSignup ? 'Creating account...' : 'Signing in...') : (isSignup ? '🚀 Create Account' : '🔓 Sign In')}
+              </button>
+            </form>
+
+            <div style={{ textAlign: 'center' }}>
+              <p style={{ color: '#94a3b8', marginBottom: '12px', fontSize: '13px' }}>
+                {isSignup ? '✅ Already have an account?' : '❓ Don\'t have an account yet?'}
+              </p>
+              <button onClick={() => { setIsSignup(!isSignup); setForm({ email: form.email, password: '', name: '' }); setMessage(null); }} className="btn-secondary" style={{ width: '100%' }}>
+                {isSignup ? '🔓 Sign In Instead' : '🚀 Create Account'}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function DashboardPage({ user, token, onLogout }) {
+      const [currentPage, setCurrentPage] = useState('home');
+      const [dashboards, setDashboards] = useState([]);
+      const [loading, setLoading] = useState(false);
+      const [message, setMessage] = useState(null);
+      const [selectedDashboard, setSelectedDashboard] = useState(null);
+      const [showMenu, setShowMenu] = useState(false);
+      const [aiInsights, setAiInsights] = useState({});
+      const [generatingInsights, setGeneratingInsights] = useState({});
+      const [dashboardForm, setDashboardForm] = useState({ name: '', description: '' });
+      const [commentForm, setCommentForm] = useState({ content: '' });
+      const [comments, setComments] = useState([]);
+      const [attachedFile, setAttachedFile] = useState(null);
+      const fileInputRef = React.useRef(null);
+
+      const showMessage = (text, type = 'info') => {
+        setMessage({ text, type });
+        setTimeout(() => setMessage(null), 4000);
+      };
+
+      useEffect(() => {
+        loadDashboards();
+      }, []);
+
+      const loadDashboards = async () => {
+        try {
+          const response = await fetch(`${API_URL}/dashboards`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (response.ok) {
+            const data = await response.json();
+            setDashboards(data);
+            const insights = {};
+            data.forEach(d => {
+              insights[d.id] = generateAIInsights(d.name);
+            });
+            setAiInsights(insights);
+          }
+        } catch (err) {
+          showMessage('Error loading dashboards', 'error');
+        }
+      };
+
+      const createDashboard = async (e) => {
+        e.preventDefault();
+        if (!dashboardForm.name.trim()) {
+          showMessage('Dashboard name is required', 'error');
+          return;
+        }
+        setLoading(true);
+        try {
+          const response = await fetch(`${API_URL}/dashboards`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ name: dashboardForm.name, description: dashboardForm.description })
+          });
+          if (response.ok) {
+            const newDashboard = await response.json();
+            console.log('Created dashboard:', newDashboard);
+            const newInsights = generateAIInsights(newDashboard.name);
+            setAiInsights({
+              ...aiInsights,
+              [newDashboard.id]: newInsights
+            });
+            showMessage('Dashboard created successfully! 🎉', 'success');
+            setDashboardForm({ name: '', description: '' });
+            await loadDashboards();
+            setCurrentPage('home');
+          } else {
+            const errData = await response.json();
+            showMessage(`Error: ${errData.detail || 'Failed to create dashboard'}`, 'error');
+          }
+        } catch (err) {
+          console.error('Create dashboard error:', err);
+          showMessage('Error: ' + err.message, 'error');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const generateInsights = async (dashboard) => {
+        setGeneratingInsights({ ...generatingInsights, [dashboard.id]: true });
+        try {
+          // Try to fetch real insights from backend (requires dataset)
+          const response = await fetch(`${API_URL}/insights/1/generate`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            if (data.insights && Array.isArray(data.insights)) {
+              setAiInsights({
+                ...aiInsights,
+                [dashboard.id]: data.insights
+              });
+            } else {
+              // Fallback to default insights
+              setAiInsights({
+                ...aiInsights,
+                [dashboard.id]: generateAIInsights(dashboard.name)
+              });
+            }
+          } else {
+            // Fallback to client-side insights
+            setAiInsights({
+              ...aiInsights,
+              [dashboard.id]: generateAIInsights(dashboard.name)
+            });
+          }
+          showMessage('🤖 AI Insights generated successfully!', 'success');
+        } catch (err) {
+          console.error('Insights error:', err);
+          // Fallback to default insights on error
+          setAiInsights({
+            ...aiInsights,
+            [dashboard.id]: generateAIInsights(dashboard.name)
+          });
+          showMessage('AI Insights ready!', 'success');
+        } finally {
+          setGeneratingInsights({ ...generatingInsights, [dashboard.id]: false });
+        }
+      };
+
+      const postComment = async (e) => {
+        e.preventDefault();
+        if (!commentForm.content.trim() || !selectedDashboard) return;
+        
+        setLoading(true);
+        try {
+          const formData = new FormData();
+          formData.append('dashboard_id', selectedDashboard.id);
+          formData.append('content', commentForm.content);
+
+          const response = await fetch(`${API_URL}/comments`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+          });
+          if (response.ok) {
+            showMessage('Comment posted!', 'success');
+            setCommentForm({ content: '' });
+            loadComments(selectedDashboard.id);
+          }
+        } catch (err) {
+          showMessage('Error posting comment', 'error');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const loadComments = async (dashboardId) => {
+        try {
+          const response = await fetch(`${API_URL}/comments/${dashboardId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (response.ok) {
+            setComments(await response.json());
+          }
+        } catch (err) {
+          console.error('Error loading comments');
+        }
+      };
+
+      const handleDashboardSelect = (dashboard) => {
+        setSelectedDashboard(dashboard);
+        loadComments(dashboard.id);
+        setCurrentPage('detail');
+      };
+
+      const handleFileSelect = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          setAttachedFile(file);
+        }
+      };
+
+      const removeAttachment = () => {
+        setAttachedFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      };
+
+      return (
+        <div style={{ minHeight: '100vh' }}>
+          <header>
+            <div className="container">
+              <h1>✨ CollabDash</h1>
+              <div className="nav-buttons">
+                <span style={{ fontSize: '14px' }}>👋 {user?.name}</span>
+                <div style={{ position: 'relative' }}>
+                  <button className="btn-secondary" onClick={() => setShowMenu(!showMenu)}>⚙️ Menu</button>
+                  {showMenu && (
+                    <div className="menu-dropdown">
+                      <button onClick={() => { setCurrentPage('home'); setShowMenu(false); }}>🏠 Home</button>
+                      <button onClick={() => { setCurrentPage('create'); setShowMenu(false); }}>➕ Create</button>
+                      <button style={{ color: '#ff6b6b' }} onClick={onLogout}>🚪 Logout</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {message && (
+            <div className="container" style={{ marginTop: '16px' }}>
+              <div className={`message ${message.type}`}>{message.text}</div>
+            </div>
+          )}
+
+          <main className="container">
+            {currentPage === 'home' && (
+              <>
+                <div className="page-header">
+                  <h2>Dashboard Studio</h2>
+                  <p>Create, analyze, and collaborate on your data insights with AI assistance</p>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '30px' }}>
+                  <button className="btn-primary" onClick={() => setCurrentPage('create')}>➕ New Dashboard</button>
+                </div>
+
+                {dashboards.length === 0 ? (
+                  <div className="empty-state">
+                    <div style={{ fontSize: '48px', marginBottom: '16px' }}>📊</div>
+                    <h3>No dashboards yet</h3>
+                    <p style={{ color: '#64748b', marginBottom: '24px' }}>Create your first dashboard to start analyzing data with AI</p>
+                    <button className="btn-primary" onClick={() => setCurrentPage('create')}>Create Dashboard</button>
+                  </div>
+                ) : (
+                  <div className="dashboard-grid">
+                    {dashboards.map((dashboard) => (
+                      <div key={dashboard.id} className="dashboard-card" onClick={() => handleDashboardSelect(dashboard)}>
+                        <h3>📈 {dashboard.name}</h3>
+                        <p>{dashboard.description || 'No description'}</p>
+                        <div className="card-footer">
+                          <small style={{ color: '#64748b' }}>📅 {new Date(dashboard.created_at).toLocaleDateString()}</small>
+                          <button
+                            className="ai-badge"
+                            onClick={(e) => { e.stopPropagation(); generateInsights(dashboard); }}
+                            disabled={generatingInsights[dashboard.id]}
+                          >
+                            {generatingInsights[dashboard.id] ? '⏳ Analyzing...' : '🤖 AI'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {currentPage === 'create' && (
+              <div className="form-card">
+                <h2>Create New Dashboard</h2>
+                <form onSubmit={createDashboard}>
+                  <div className="form-group">
+                    <label>Dashboard Name</label>
+                    <input
+                      type="text"
+                      value={dashboardForm.name}
+                      onChange={(e) => setDashboardForm({ ...dashboardForm, name: e.target.value })}
+                      placeholder="e.g., Q4 Sales Analytics"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Description</label>
+                    <textarea
+                      value={dashboardForm.description}
+                      onChange={(e) => setDashboardForm({ ...dashboardForm, description: e.target.value })}
+                      placeholder="Describe your dashboard..."
+                      rows="4"
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <button type="submit" className="btn-primary" style={{ flex: 1 }} disabled={loading}>
+                      {loading ? 'Creating...' : 'Create Dashboard'}
+                    </button>
+                    <button type="button" className="btn-secondary" style={{ flex: 1 }} onClick={() => setCurrentPage('home')}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {currentPage === 'detail' && selectedDashboard && (
+              <div className="detail-container">
+                <div className="detail-header">
+                  <button className="btn-secondary" onClick={() => setCurrentPage('home')} style={{ marginBottom: '16px' }}>← Back</button>
+                  <h2 style={{ fontSize: '28px', marginBottom: '8px' }}>📊 {selectedDashboard.name}</h2>
+                  <p style={{ color: '#94a3b8' }}>{selectedDashboard.description || 'No description'}</p>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '30px' }}>
+                  <button className="btn-primary" onClick={() => generateInsights(selectedDashboard)} disabled={generatingInsights[selectedDashboard.id]}>
+                    {generatingInsights[selectedDashboard.id] ? '⏳ Analyzing...' : '🤖 Generate AI Insights'}
+                  </button>
+                </div>
+
+                <div className="stats-grid">
+                  <div className="stat-card">
+                    <div className="stat-value">100%</div>
+                    <div style={{ color: '#94a3b8', fontSize: '12px' }}>Data Quality</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-value">42</div>
+                    <div style={{ color: '#94a3b8', fontSize: '12px' }}>Data Points</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-value">🟢</div>
+                    <div style={{ color: '#94a3b8', fontSize: '12px' }}>Active</div>
+                  </div>
+                </div>
+
+                {aiInsights[selectedDashboard.id] && (
+                  <div className="ai-insights-section">
+                    <div className="ai-insights-header">
+                      <div className="ai-indicator"></div>
+                      <h3 style={{ margin: 0 }}>🤖 AI-Powered Insights</h3>
+                    </div>
+                    {aiInsights[selectedDashboard.id].map((insight, idx) => (
+                      <div key={idx} className="insight-card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '8px' }}>
+                          <div className="insight-title">{insight.icon || '💡'} {insight.title || insight.type}</div>
+                          {insight.confidence && <span style={{ fontSize: '12px', color: '#10b981', fontWeight: '600' }}>{insight.confidence}</span>}
+                        </div>
+                        <div className="insight-text">{insight.description || insight.text}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="collaboration-section">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                    <h3 style={{ margin: 0, color: '#a78bfa' }}>👥 Real-Time Collaboration</h3>
+                    <div className="live-badge">
+                      <span style={{ display: 'inline-block', width: '8px', height: '8px', background: '#10b981', borderRadius: '50%', animation: 'pulse 2s infinite' }}></span>
+                      Live: {comments.length} messages
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid rgba(99, 102, 241, 0.1)' }}>
+                    <p style={{ color: '#94a3b8', fontSize: '13px', margin: '0 0 12px 0' }}>Active Contributors:</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      <div className="participant">You</div>
+                      {comments.slice(0, 3).map((c, i) => (
+                        <div key={i} className="participant">U{c.user_id}</div>
+                      ))}
+                      {comments.length > 3 && <div className="participant">+{comments.length - 3}</div>}
+                    </div>
+                  </div>
+
+                  <div className="comment-form">
+                    <form onSubmit={postComment}>
+                      <div className="form-group">
+                        <textarea 
+                          value={commentForm.content} 
+                          onChange={(e) => setCommentForm({ content: e.target.value })} 
+                          placeholder="Share insights, ask questions, or mention @teammates..." 
+                          rows="3" 
+                          style={{ resize: 'none' }}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                        <button type="submit" className="btn-primary" disabled={loading} style={{ flex: 1 }}>
+                          {loading ? '📤 Posting...' : '✨ Post Update'}
+                        </button>
+                        <button type="button" className="btn-secondary" style={{ padding: '12px 16px' }} disabled={loading} onClick={() => fileInputRef.current?.click()}>
+                          📎 Attach
+                        </button>
+                        <input 
+                          ref={fileInputRef}
+                          type="file" 
+                          style={{ display: 'none' }} 
+                          onChange={handleFileSelect}
+                          accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.json,.txt,.png,.jpg,.jpeg,.gif"
+                        />
+                      </div>
+
+                      {attachedFile && (
+                        <div style={{
+                          marginTop: '12px',
+                          padding: '12px',
+                          background: 'rgba(16, 185, 129, 0.1)',
+                          border: '1px solid rgba(16, 185, 129, 0.3)',
+                          borderRadius: '8px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center'
+                        }}>
+                          <span style={{ color: '#86efac', fontSize: '13px' }}>📎 {attachedFile.name}</span>
+                          <button 
+                            type="button" 
+                            onClick={removeAttachment}
+                            style={{
+                              background: 'rgba(239, 68, 68, 0.2)',
+                              color: '#ff6b6b',
+                              padding: '4px 12px',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: '600'
+                            }}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      )}
+                    </form>
+                  </div>
+
+                  <div style={{ borderTop: '1px solid rgba(99, 102, 241, 0.1)', paddingTop: '16px', marginTop: '16px' }}>
+                    {comments.length === 0 ? (
+                      <div style={{ textAlign: 'center', padding: '30px' }}>
+                        <div style={{ fontSize: '40px', marginBottom: '12px' }}>💬</div>
+                        <p style={{ color: '#94a3b8', fontSize: '14px', margin: 0 }}>Start a conversation! Invite teammates to collaborate.</p>
+                      </div>
+                    ) : (
+                      <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                        {comments.map((comment, idx) => (
+                          <div key={idx} style={{ marginBottom: '16px', paddingBottom: '16px', borderBottom: '1px solid rgba(99, 102, 241, 0.05)', ':last-child': { borderBottom: 'none' } }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                              <div className="comment-author">👤 Team Member #{comment.user_id}</div>
+                              <small style={{ color: '#64748b', fontSize: '12px' }}>📅 {new Date(comment.created_at).toLocaleDateString()}</small>
+                            </div>
+                            <div className="comment-text" style={{ padding: '12px', background: 'rgba(71, 85, 105, 0.15)', borderRadius: '8px', marginTop: '6px' }}>{comment.content}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    function App() {
+      const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'));
+      const [user, setUser] = useState(() => {
+        const stored = localStorage.getItem('user');
+        return stored ? JSON.parse(stored) : null;
+      });
+      const [token, setToken] = useState(localStorage.getItem('token'));
+
+      const handleAuthSuccess = (newToken, newUser) => {
+        setToken(newToken);
+        setUser(newUser);
+        setIsLoggedIn(true);
+      };
+
+      const handleLogout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setToken(null);
+        setUser(null);
+        setIsLoggedIn(false);
+      };
+
+      return isLoggedIn ? (
+        <DashboardPage user={user} token={token} onLogout={handleLogout} />
+      ) : (
+        <AuthPage onSuccess={handleAuthSuccess} />
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

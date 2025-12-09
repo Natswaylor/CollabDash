@@ -1,0 +1,5 @@
+{
+  "name": "collaborative-dashboard-ai-service",
+  "version": "1.0.0",
+  "description": "Python FastAPI microservice for AI insights and anomaly detection"
+}

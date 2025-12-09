@@ -1,0 +1,53 @@
+name: Deploy to Kubernetes
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Configure kubectl
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
+          chmod 600 $HOME/.kube/config
+
+      - name: Update image tags in manifests
+        run: |
+          REGISTRY_PATH="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          TAG=${{ github.ref_name }}
+          
+          sed -i "s|your-registry/collab-dashboard-backend:latest|${REGISTRY_PATH}-backend:${TAG}|g" k8s/backend.yaml
+          sed -i "s|your-registry/collab-dashboard-frontend:latest|${REGISTRY_PATH}-frontend:${TAG}|g" k8s/frontend.yaml
+          sed -i "s|your-registry/collab-dashboard-ai:latest|${REGISTRY_PATH}-ai:${TAG}|g" k8s/ai-service.yaml
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f k8s/namespace-and-config.yaml
+          kubectl apply -f k8s/postgres.yaml
+          kubectl apply -f k8s/redis.yaml
+          kubectl apply -f k8s/backend.yaml
+          kubectl apply -f k8s/ai-service.yaml
+          kubectl apply -f k8s/frontend.yaml
+
+      - name: Wait for deployment
+        run: |
+          kubectl rollout status deployment/backend -n collab-dashboard --timeout=5m
+          kubectl rollout status deployment/ai-service -n collab-dashboard --timeout=5m
+          kubectl rollout status deployment/frontend -n collab-dashboard --timeout=5m
+
+      - name: Verify services
+        run: |
+          kubectl get all -n collab-dashboard
+          kubectl logs -n collab-dashboard -l app=backend --tail=50
